@@ -4,9 +4,13 @@ Containerized Python web application running behind an **Nginx** reverse proxy w
 
 ## Architecture
 
-1. **Test Stage:** Installs dependencies and runs `pytest -v`.
+1. **Test Stage:** Installs dependencies and runs `python -m pytest -v`.
 2. **Build & Scan Stage:** Builds the non-root Docker image (`USER appuser`) and scans OS and Python library layers for `HIGH`/`CRITICAL` CVEs using **Trivy**.
 3. **Deploy Stage:** Connects over SSH to the target Linux server and runs `docker compose up -d --build` behind Nginx.
+
+## Verified CI run
+
+[View the passing GitHub Actions run](https://github.com/imranktk844-sys/devsecops-cicd-webapp/actions/runs/50298500712). Both pytest tests passed, the Docker image built, and the Trivy scan passed. This ran on the pull request; deployment was skipped.
 
 ## Local Run (Docker Compose)
 
@@ -49,5 +53,5 @@ sudo bash scripts/harden-ufw.sh
 
 ```bash
 pip install -r requirements.txt
-pytest -v
+python -m pytest -v
 ```
