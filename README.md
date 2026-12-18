@@ -19,7 +19,19 @@ curl -i http://localhost/health
 curl -i http://localhost/
 ```
 
-In Windows PowerShell, use `curl.exe` instead of `curl`. Through Nginx, `/health` should return HTTP 200 and JSON with a status and a UTC timestamp. This verifies the local stack, not the remote deployment.
+In Windows PowerShell, use `curl.exe` instead of `curl`.
+
+### What a successful local run looks like
+
+Requests go from `localhost:80` to Nginx, then to `webapp:5000` on the Compose network. Port 5000 is not published to the host.
+
+| Check | Expected result |
+| --- | --- |
+| `docker compose ps` | `nginx` and `webapp` are both running. |
+| `GET /health` | HTTP 200 with `status: healthy` and a `timestamp_utc` field. |
+| `GET /` | HTTP 200 with `service: devsecops-cicd-webapp`, `status: operational`, and a `version` field. |
+
+The `curl -i` output should also include `X-Content-Type-Options: nosniff`, which the Nginx configuration adds. These checks verify the local proxy and app, not the remote deployment.
 
 - **Port 80 already in use:** Change the Nginx host mapping in [docker-compose.yml](docker-compose.yml) from `80:80` to `8080:80`, rerun Compose, and try `http://localhost:8080/health`.
 - **HTTP 502:** Check whether the application is up and inspect both services with `docker compose logs --tail 50 webapp nginx`.
